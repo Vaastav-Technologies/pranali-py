@@ -1,6 +1,6 @@
 # Pranali
 
-![GitHub License](https://img.shields.io/github/license/Vaastav-Technologies/py-pranali)
+![GitHub License](https://img.shields.io/github/license/Vaastav-Technologies/pranali-py)
 
 **REST-style verbs for local apps and data. No port, no network, and it works with pipes.**
 
@@ -13,7 +13,7 @@ lrq get shop/orders/42
 ```
 
 > [!WARNING]
-> **Status: planning.** Nothing is released yet. This README describes the intended design, and names, flags and behaviour may change. Feedback is welcome in the [issues](https://github.com/Vaastav-Technologies/py-pranali/issues).
+> **Status: planning.** Nothing is released yet. This README describes the intended design, and names, flags and behaviour may change. Feedback is welcome in the [issues](https://github.com/Vaastav-Technologies/pranali-py/issues).
 
 ---
 
@@ -35,11 +35,17 @@ REST solved this for the web with a few verbs that work on any resource. Pranali
 Create an app:
 
 ```python
-from pranali import App
+from pranali import App, NotFound
 
 app = App("shop")
 
 orders = {42: {"id": 42, "status": "pending"}}
+
+
+def find_order(id: int) -> dict:
+    if id not in orders:
+        raise NotFound(f"no order {id}")
+    return orders[id]
 
 
 @app.get("/orders")
@@ -49,17 +55,19 @@ def list_orders() -> list[dict]:
 
 @app.get("/orders/{id}")
 def get_order(id: int) -> dict:
-    return orders[id]
+    return find_order(id)
 
 
 @app.patch("/orders/{id}")
 def update_order(id: int, body: dict) -> dict:
-    orders[id].update(body)
-    return orders[id]
+    order = find_order(id)
+    order.update(body)
+    return order
 
 
 @app.delete("/orders/{id}")
 def delete_order(id: int) -> None:
+    find_order(id)
     del orders[id]
 
 
@@ -83,7 +91,7 @@ echo '{"status": "paid"}' | lrq patch shop/orders/42
 lrq delete shop/orders/42
 ```
 
-The first part of the path (`shop`) is the app's name. The rest is matched against its routes.
+The first part of the path (`shop`) is the app's name. The rest is matched against its routes. Raising `NotFound` tells the caller that the record doesn't exist, while any other unhandled exception counts as a failure in the app.
 
 ---
 
@@ -134,7 +142,9 @@ Starting a process for every request is slow when there are thousands of them. W
 printf 'get shop/orders/42\nget shop/orders/99\n' | lrq --batch
 ```
 
-Each answer has a status line and headers, so the reader knows whether it worked and where it ends. When the length isn't known in advance, the body uses HTTP chunked encoding, which needs no delimiter or escaping.
+Each answer has a status line and headers, so the reader knows whether it worked and where it ends. When the length isn't known in advance, the body uses HTTP chunked encoding, so the reader can still tell where it ends and nothing in the data needs escaping.
+
+How to send a request that carries a body, such as `patch`, in batch mode is still being designed.
 
 ### Protocol
 
@@ -160,7 +170,7 @@ The socket's file permissions decide who can call an app. By default, only the u
 
 ## 🤝 Contributing
 
-The design is still open, so this is a good time to influence it. Open an [issue](https://github.com/Vaastav-Technologies/py-pranali/issues) to suggest an adapter, question a decision or describe how you would use Pranali.
+The design is still open, so this is a good time to influence it. Open an [issue](https://github.com/Vaastav-Technologies/pranali-py/issues) to suggest an adapter, question a decision or describe how you would use Pranali.
 
 ---
 
