@@ -4,7 +4,9 @@
 
 **REST-style verbs for local apps and data. No port, no network, and it works with pipes.**
 
-Pranali (प्रणाली, Sanskrit for "channel") lets a program on your computer answer `get`, `patch` and `delete` requests over a local socket. This is the Python library: decorate a function and it becomes a resource that the `lrq` command, or any other local program, can use.
+Pranali (प्रणाली, Sanskrit for "channel") lets a program on your computer answer `get`, `patch` and `delete` requests over a local socket. This is the Python library: decorate a function and it becomes a resource that other local programs can use.
+
+**`lrq` is Pranali's command-line program.** The name is short for "local request". The project and the Python package are called `pranali`; the command you type is `lrq`:
 
 ```bash
 lrq get shop/orders/42
@@ -65,7 +67,7 @@ if __name__ == "__main__":
     app.run()
 ```
 
-Use it from any terminal while it is running:
+While it is running, call it from any terminal with `lrq`:
 
 ```bash
 # One record, as JSON
